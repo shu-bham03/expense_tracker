@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Expense Tracker Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h1>Expense Tracker Dashboard</h1>
+    <form action="/add" method="post">
+        <input type="date" name="date" required>
+        <select name="category" id="category-select" required onchange="toggleCustomCategory()">
+            <option value="Food">Food</option>
+            <option value="Travel">Travel</option>
+            <option value="Utilities">Utilities</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Health">Health</option>
+            <option value="Other">Other</option>
+        </select>
+        <input type="text" name="custom_category" id="custom-category-input" placeholder="Enter custom category" style="display:none; margin-top:8px;">
+        <input type="number" name="amount" step="0.01" required placeholder="Amount">
+        <input type="text" name="description" placeholder="Description">
+        <select name="year" id="year-select" style="margin-top:8px;">
+            <option value="">Year (optional)</option>
+            {% for y in years %}
+            <option value="{{ y }}">{{ y }}</option>
+            {% endfor %}
+        </select>
+        <input type="hidden" name="type" value="Expense">
+        <button type="submit">Add Expense</button>
+    </form>
+
+    <form action="/add" method="post" style="margin-top:10px;">
+        <input type="date" name="date" required>
+        <input type="number" name="amount" step="0.01" required placeholder="Amount">
+        <input type="text" name="description" placeholder="Description">
+        <select name="year" id="year-select-saving" style="margin-top:8px;">
+            <option value="">Year (optional)</option>
+            {% for y in years %}
+            <option value="{{ y }}">{{ y }}</option>
+            {% endfor %}
+        </select>
+        <input type="hidden" name="type" value="Saving">
+        <button type="submit">Add Saving</button>
+    </form>
+
+    <form action="/add" method="post" style="margin-top:10px;">
+        <input type="date" name="date" required>
+        <input type="number" name="amount" step="0.01" required placeholder="Amount">
+        <input type="text" name="description" placeholder="Description">
+        <select name="year" id="year-select-spend" style="margin-top:8px;">
+            <option value="">Year (optional)</option>
+            {% for y in years %}
+            <option value="{{ y }}">{{ y }}</option>
+            {% endfor %}
+        </select>
+        <input type="hidden" name="type" value="SpentFromSaving">
+        <button type="submit">Spend from Saving</button>
+    </form>
+    <form action="/" method="get" style="margin-top:20px;">
+        <label for="filter-year">Filter by Year:</label>
+        <select name="filter_year" id="filter-year">
+            <option value="">All Years</option>
+            {% for y in years %}
+            <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+        </select>
+        <label for="filter-type">Type:</label>
+        <select name="filter_type" id="filter-type">
+            <option value="">All Types</option>
+            <option value="Expense" {% if selected_type == 'Expense' %}selected{% endif %}>Expense</option>
+            <option value="Saving" {% if selected_type == 'Saving' %}selected{% endif %}>Saving</option>
+            <option value="SpentFromSaving" {% if selected_type == 'SpentFromSaving' %}selected{% endif %}>Spent From Saving</option>
+        </select>
+        <input type="text" name="search" placeholder="Search..." value="{{ search_query }}">
+        <button type="submit">Filter/Search</button>
+    </form>
+    <script>
+    function toggleCustomCategory() {
+        var select = document.getElementById('category-select');
+        var customInput = document.getElementById('custom-category-input');
+        if (select.value === 'Other') {
+            customInput.style.display = 'inline-block';
+            customInput.required = true;
+        } else {
+            customInput.style.display = 'none';
+            customInput.required = false;
+            customInput.value = '';
+        }
+    }
+    </script>
+    <h2>Total Spending: {{ total }}</h2>
+    <h3>Spending by Category</h3>
+    <ul>
+        {% for cat, amt in categories.items() %}
+        <li>{{ cat }}: {{ amt }}</li>
+        {% endfor %}
+    </ul>
+
+    <h3>Donut Chart</h3>
+    {{ donut_html|safe }}
+    <h3>Bar Chart</h3>
+    {{ bar_html|safe }}
+    <h3>Line Chart</h3>
+    {{ line_html|safe }}
+    <h3>Progress Bar (Food)</h3>
+    {{ progress_html|safe }}
+
+    <h3>All Records</h3>
+    <table border="1">
+        <tr>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Type</th>
+            <th>Description</th>
+        </tr>
+        {% for exp in expenses %}
+        <tr>
+            <td>{{ exp['Date'] }}</td>
+            <td>{{ exp['Category'] }}</td>
+            <td>{{ exp['Amount'] }}</td>
+            <td>{{ exp['Type'] if exp['Type'] is defined else '' }}</td>
+            <td>{{ exp['Description'] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h3>Calculator</h3>
+    <form action="/calculate" method="post" style="margin-top:20px;">
+        <input type="text" name="expression" placeholder="e.g. 100+50*2" required>
+        <button type="submit">Calculate</button>
+    </form>
+    {% if calc_result is defined %}
+    <div style="margin-top:10px; font-weight:bold;">Result: {{ calc_result }}</div>
+    {% endif %}
+</body>
+</html>
